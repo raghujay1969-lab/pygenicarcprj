@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Trainees{% endblock %}
+{% block page_title %}Trainee Management{% endblock %}
+{% block page_subtitle %}Manage trainee profiles, departments, and program enrollments{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-lg-9">
+                <form method="GET" action="{{ url_for('admin.trainees') }}" class="row g-2">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Search</label>
+                        <input type="text" name="search" class="form-control" value="{{ search }}" placeholder="Name, email, or Trainee ID...">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Department</label>
+                        <select name="department" class="form-select">
+                            <option value="">All Departments</option>
+                            {% for dept in departments %}
+                                <option value="{{ dept }}" {% if selected_department == dept %}selected{% endif %}>{{ dept }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Program</label>
+                        <select name="program_id" class="form-select">
+                            <option value="">All Programs</option>
+                            {% for p in programs %}
+                                <option value="{{ p.id }}" {% if selected_program == p.id|string %}selected{% endif %}>{{ p.program_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search"></i> Filter</button>
+                    </div>
+                </form>
+            </div>
+            <div class="col-lg-3 text-lg-end">
+                <a href="{{ url_for('admin.trainee_add') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i>Add Trainee
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Trainee</th>
+                    <th>Department</th>
+                    <th>Enrollment Date</th>
+                    <th>Programs</th>
+                    <th>Attendance</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tr in trainees %}
+                <tr>
+                    <td class="fw-semibold text-primary">{{ tr.trainee_code }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ tr.user.full_name }}</div>
+                        <small class="text-muted">{{ tr.user.email }}</small>
+                    </td>
+                    <td>{{ tr.department }}</td>
+                    <td class="small">{{ tr.enrollment_date.strftime('%d %b %Y') }}</td>
+                    <td><span class="badge bg-light text-dark border">{{ tr.enrollments|length }} enrolled</span></td>
+                    <td><span class="fw-semibold text-primary">{{ tr.overall_attendance_percentage }}%</span></td>
+                    <td>
+                        <span class="badge bg-{{ 'success' if tr.status == 'Active' else ('info' if tr.status == 'Completed' else 'secondary') }}">
+                            {{ tr.status }}
+                        </span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a href="{{ url_for('admin.trainee_detail', trainee_id=tr.id) }}" class="btn btn-sm btn-outline-primary" title="View">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{{ url_for('admin.trainee_edit', trainee_id=tr.id) }}" class="btn btn-sm btn-outline-secondary" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"
+                                data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                data-action="{{ url_for('admin.trainee_delete', trainee_id=tr.id) }}"
+                                data-label="{{ tr.user.full_name }}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">No trainees found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

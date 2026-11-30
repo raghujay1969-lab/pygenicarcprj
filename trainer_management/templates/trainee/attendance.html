@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}My Attendance{% endblock %}
+{% block page_title %}My Attendance{% endblock %}
+{% block page_subtitle %}Track your attendance percentage and session-by-session history{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card text-center h-100 p-4">
+            <div class="text-muted small fw-semibold mb-1">Overall Attendance</div>
+            <div class="display-5 fw-bold text-primary">{{ trainee.overall_attendance_percentage }}%</div>
+            <small class="text-muted mt-1">{{ trainee.attendance_records|length }} marked session(s)</small>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card h-100">
+            <div class="card-header">Attendance by Program</div>
+            <div class="card-body">
+                {% for item in program_breakdown %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="fw-medium">{{ item.program.program_name }}</span>
+                        <span class="fw-bold text-primary">{{ item.percentage }}%</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-success" style="width: {{ item.percentage }}%"></div>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-muted small mb-0">No program enrollments found.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Attendance History</div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Session</th>
+                    <th>Program</th>
+                    <th>Status</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in trainee.attendance_records %}
+                <tr>
+                    <td class="small">{{ a.session.session_date.strftime('%d %b %Y') }}</td>
+                    <td class="fw-medium">{{ a.session.title }}</td>
+                    <td class="small">{{ a.session.program.program_name }}</td>
+                    <td>
+                        <span class="badge bg-{{ 'success' if a.status == 'Present' else ('warning text-dark' if a.status == 'Late' else 'danger') }}">
+                            {{ a.status }}
+                        </span>
+                    </td>
+                    <td class="small text-muted">{{ a.remarks or '-' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No attendance records marked yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

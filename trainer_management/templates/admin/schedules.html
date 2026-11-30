@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Training Schedules{% endblock %}
+{% block page_title %}Training Schedule Management{% endblock %}
+{% block page_subtitle %}Schedule sessions with automatic trainer overlap prevention{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-lg-7">
+                <form method="GET" action="{{ url_for('admin.schedules') }}" class="row g-2">
+                    <input type="hidden" name="view" value="{{ view_mode }}">
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">Trainer</label>
+                        <select name="trainer_id" class="form-select">
+                            <option value="">All Trainers</option>
+                            {% for t in trainers %}
+                                <option value="{{ t.id }}" {% if selected_trainer == t.id|string %}selected{% endif %}>{{ t.user.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Status</label>
+                        <select name="status" class="form-select">
+                            <option value="">All Statuses</option>
+                            {% for st in ['Scheduled', 'Completed', 'Cancelled'] %}
+                                <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel me-1"></i>Filter</button>
+                    </div>
+                </form>
+            </div>
+            <div class="col-lg-5 d-flex justify-content-lg-end gap-2">
+                <div class="btn-group" role="group">
+                    <a href="{{ url_for('admin.schedules', view='table', trainer_id=selected_trainer, status=selected_status) }}"
+                       class="btn btn-outline-primary {{ 'active' if view_mode == 'table' else '' }}">
+                        <i class="bi bi-table me-1"></i>Table View
+                    </a>
+                    <a href="{{ url_for('admin.schedules', view='calendar', trainer_id=selected_trainer, status=selected_status) }}"
+                       class="btn btn-outline-primary {{ 'active' if view_mode == 'calendar' else '' }}">
+                        <i class="bi bi-calendar-week me-1"></i>Calendar View
+                    </a>
+                </div>
+                <a href="{{ url_for('admin.schedule_add') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i>Schedule Session
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if view_mode == 'calendar' %}
+    <div class="row g-3">
+        {% for s_date, day_sessions in grouped_calendar.items() %}
+        <div class="col-md-6 col-xl-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary-subtle text-primary d-flex justify-content-between">
+                    <span><i class="bi bi-calendar-date me-2"></i>{{ s_date.strftime('%A, %d %b %Y') }}</span>
+                    <span class="badge bg-primary">{{ day_sessions|length }}</span>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for s in day_sessions %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <strong class="small">{{ s.title }}</strong>
+                            <span class="badge bg-{{ 'success' if s.status == 'Completed' else ('primary' if s.status == 'Scheduled' else 'secondary') }}">{{ s.status }}</span>
+                        </div>
+                        <div class="small text-muted mb-1">{{ s.program.program_name }} &bull; {{ s.trainer.user.full_name }}</div>
+                        <div class="small mb-2">
+                            <i class="bi bi-clock me-1"></i>{{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }}
+                            &nbsp;|&nbsp;
+                            <i class="bi bi-geo-alt me-1"></i>{{ s.location_or_link }}
+                        </div>
+                        <div class="d-flex gap-1">
+                            <a href="{{ url_for('admin.schedule_edit', session_id=s.id) }}" class="btn btn-sm btn-outline-secondary py-0 px-2">Edit</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="card p-4 text-center text-muted">No sessions found.</div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card mb-4">
+        <div class="card-header"><i class="bi bi-clock-history text-primary me-2"></i>Upcoming Sessions ({{ upcoming_sessions|length }})</div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Session Title</th>
+                        <th>Program</th>
+                        <th>Trainer</th>
+                        <th>Date &amp; Time</th>
+                        <th>Location / Link</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in upcoming_sessions %}
+                    <tr>
+                        <td class="fw-semibold">{{ s.title }}</td>
+                        <td class="small">{{ s.program.program_name }}</td>
+                        <td class="small">{{ s.trainer.user.full_name }}</td>
+                        <td class="small">
+                            <div>{{ s.session_date.strftime('%d %b %Y') }}</div>
+                            <span class="text-muted">{{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }}</span>
+                        </td>
+                        <td class="small">{{ s.location_or_link }}</td>
+                        <td><span class="badge bg-primary">{{ s.status }}</span></td>
+                        <td class="text-end text-nowrap">
+                            <a href="{{ url_for('admin.schedule_edit', session_id=s.id) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                    data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                    data-action="{{ url_for('admin.schedule_delete', session_id=s.id) }}"
+                                    data-label="{{ s.title }}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No upcoming scheduled sessions.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><i class="bi bi-check2-circle text-success me-2"></i>Completed &amp; Past Sessions ({{ past_sessions|length }})</div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Session Title</th>
+                        <th>Program</th>
+                        <th>Trainer</th>
+                        <th>Date &amp; Time</th>
+                        <th>Location / Link</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in past_sessions %}
+                    <tr>
+                        <td class="fw-semibold">{{ s.title }}</td>
+                        <td class="small">{{ s.program.program_name }}</td>
+                        <td class="small">{{ s.trainer.user.full_name }}</td>
+                        <td class="small">
+                            <div>{{ s.session_date.strftime('%d %b %Y') }}</div>
+                            <span class="text-muted">{{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }}</span>
+                        </td>
+                        <td class="small">{{ s.location_or_link }}</td>
+                        <td><span class="badge bg-{{ 'success' if s.status == 'Completed' else 'secondary' }}">{{ s.status }}</span></td>
+                        <td class="text-end text-nowrap">
+                            <a href="{{ url_for('admin.schedule_edit', session_id=s.id) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                    data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                    data-action="{{ url_for('admin.schedule_delete', session_id=s.id) }}"
+                                    data-label="{{ s.title }}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No completed or past sessions.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

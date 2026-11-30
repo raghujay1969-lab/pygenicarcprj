@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Training Programs{% endblock %}
+{% block page_title %}Training Program Management{% endblock %}
+{% block page_subtitle %}Create, assign trainers, and manage program capacities{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-lg-9">
+                <form method="GET" action="{{ url_for('admin.programs') }}" class="row g-2">
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">Search</label>
+                        <input type="text" name="search" class="form-control" value="{{ search }}" placeholder="Program name or category...">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Status</label>
+                        <select name="status" class="form-select">
+                            <option value="">All Statuses</option>
+                            {% for st in ['Upcoming', 'Active', 'Completed', 'Cancelled'] %}
+                                <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search me-1"></i>Filter</button>
+                    </div>
+                </form>
+            </div>
+            <div class="col-lg-3 text-lg-end">
+                <a href="{{ url_for('admin.program_add') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i>New Program
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Program</th>
+                    <th>Category &amp; Mode</th>
+                    <th>Assigned Trainer</th>
+                    <th>Schedule</th>
+                    <th>Capacity</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in programs %}
+                <tr>
+                    <td>
+                        <a href="{{ url_for('admin.program_detail', program_id=p.id) }}" class="fw-semibold text-decoration-none">
+                            {{ p.program_name }}
+                        </a>
+                        <div class="small text-muted">{{ p.duration }}</div>
+                    </td>
+                    <td>
+                        <div>{{ p.category }}</div>
+                        <span class="badge bg-light text-dark border">{{ p.mode }}</span>
+                    </td>
+                    <td>{{ p.trainer.user.full_name if p.trainer else 'Unassigned' }}</td>
+                    <td class="small">{{ p.start_date.strftime('%d %b') }} &ndash; {{ p.end_date.strftime('%d %b %Y') }}</td>
+                    <td>
+                        <span class="fw-semibold">{{ p.active_enrollment_count }}</span> / {{ p.max_capacity }}
+                        {% if p.is_full %}<span class="badge bg-danger ms-1">Full</span>{% endif %}
+                    </td>
+                    <td>
+                        <span class="badge bg-{{ 'success' if p.status == 'Active' else ('primary' if p.status == 'Upcoming' else ('info' if p.status == 'Completed' else 'secondary')) }}">
+                            {{ p.status }}
+                        </span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a href="{{ url_for('admin.program_detail', program_id=p.id) }}" class="btn btn-sm btn-outline-primary" title="Details & Enroll">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{{ url_for('admin.program_edit', program_id=p.id) }}" class="btn btn-sm btn-outline-secondary" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"
+                                data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                data-action="{{ url_for('admin.program_delete', program_id=p.id) }}"
+                                data-label="{{ p.program_name }}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">No training programs found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

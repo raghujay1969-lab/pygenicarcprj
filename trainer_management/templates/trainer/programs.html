@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Assigned Programs{% endblock %}
+{% block page_title %}Assigned Training Programs{% endblock %}
+{% block page_subtitle %}Programs you are currently leading{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    {% for p in programs %}
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-bold">{{ p.program_name }}</span>
+                <span class="badge bg-{{ 'success' if p.status == 'Active' else ('primary' if p.status == 'Upcoming' else 'info') }}">
+                    {{ p.status }}
+                </span>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted">{{ p.description }}</p>
+                <div class="row g-2 small">
+                    <div class="col-6"><strong>Category:</strong> {{ p.category }}</div>
+                    <div class="col-6"><strong>Mode:</strong> {{ p.mode }}</div>
+                    <div class="col-6"><strong>Duration:</strong> {{ p.duration }}</div>
+                    <div class="col-6"><strong>Enrolled:</strong> {{ p.active_enrollment_count }} / {{ p.max_capacity }}</div>
+                    <div class="col-12"><strong>Period:</strong> {{ p.start_date.strftime('%d %b %Y') }} &ndash; {{ p.end_date.strftime('%d %b %Y') }}</div>
+                </div>
+            </div>
+            <div class="card-footer bg-white d-flex gap-2 justify-content-end">
+                <a href="{{ url_for('trainer.trainees') }}" class="btn btn-sm btn-outline-primary">Manage Trainees</a>
+                <a href="{{ url_for('trainer.materials') }}" class="btn btn-sm btn-primary">Upload Material</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="card p-5 text-center text-muted">No training programs are assigned to you yet.</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

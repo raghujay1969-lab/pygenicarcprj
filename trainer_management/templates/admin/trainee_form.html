@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Trainee' if trainee else 'Add Trainee' }}{% endblock %}
+{% block page_title %}{{ 'Edit Trainee' if trainee else 'Add New Trainee' }}{% endblock %}
+{% block page_subtitle %}{{ 'Update trainee details' if trainee else 'Create a trainee account and assign an initial training program' }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-people text-primary me-2"></i>Trainee Information</span>
+        <a href="{{ url_for('admin.trainees') }}" class="btn btn-sm btn-outline-secondary">Back to Trainees</a>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Full Name <span class="text-danger">*</span></label>
+                    <input type="text" name="full_name" class="form-control" value="{{ trainee.user.full_name if trainee else '' }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Email Address <span class="text-danger">*</span></label>
+                    <input type="email" name="email" class="form-control" value="{{ trainee.user.email if trainee else '' }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small">Phone Number</label>
+                    <input type="text" name="phone" class="form-control" value="{{ trainee.user.phone or '' if trainee else '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small">Department <span class="text-danger">*</span></label>
+                    <input type="text" name="department" class="form-control" value="{{ trainee.department if trainee else '' }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small">
+                        Password {% if not trainee %}<span class="text-danger">*</span>{% else %}<small class="text-muted">(leave blank to keep)</small>{% endif %}
+                    </label>
+                    <input type="password" name="password" class="form-control" {% if not trainee %}required minlength="6"{% endif %}>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small">Enrollment Date</label>
+                    <input type="date" name="enrollment_date" class="form-control" value="{{ trainee.enrollment_date.strftime('%Y-%m-%d') if trainee else '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small">Status</label>
+                    <select name="status" class="form-select">
+                        {% for st in ['Active', 'Inactive', 'Completed'] %}
+                            <option value="{{ st }}" {% if trainee and trainee.status == st %}selected{% endif %}>{{ st }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% if not trainee %}
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small">Assign Training Program (Optional)</label>
+                    <select name="program_id" class="form-select">
+                        <option value="">-- Select Program --</option>
+                        {% for p in programs %}
+                            <option value="{{ p.id }}" {% if p.is_full %}disabled{% endif %}>
+                                {{ p.program_name }} ({{ p.seats_remaining }} seats left)
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="mt-4 d-flex gap-2 justify-content-end">
+                <a href="{{ url_for('admin.trainees') }}" class="btn btn-light border">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-1"></i>{{ 'Update Trainee' if trainee else 'Create Trainee' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Feedback Reports{% endblock %}
+{% block page_title %}Trainee Feedback &amp; Ratings{% endblock %}
+{% block page_subtitle %}Review trainer ratings and trainee comments across programs{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('admin.feedback') }}" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold">Trainer</label>
+                <select name="trainer_id" class="form-select">
+                    <option value="">All Trainers</option>
+                    {% for t in trainers %}
+                        <option value="{{ t.id }}" {% if selected_trainer == t.id|string %}selected{% endif %}>{{ t.user.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold">Program</label>
+                <select name="program_id" class="form-select">
+                    <option value="">All Programs</option>
+                    {% for p in programs %}
+                        <option value="{{ p.id }}" {% if selected_program == p.id|string %}selected{% endif %}>{{ p.program_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel me-1"></i>Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Trainee</th>
+                    <th>Trainer</th>
+                    <th>Program</th>
+                    <th>Rating</th>
+                    <th>Comments</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fb in feedbacks %}
+                <tr>
+                    <td class="fw-medium">{{ fb.trainee.user.full_name }}</td>
+                    <td>{{ fb.trainer.user.full_name }}</td>
+                    <td class="small">{{ fb.program.program_name }}</td>
+                    <td>
+                        <span class="star-rating fw-semibold">
+                            {% for _ in range(fb.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
+                            <span class="text-dark ms-1">({{ fb.rating }}/5)</span>
+                        </span>
+                    </td>
+                    <td class="small">{{ fb.comments or '-' }}</td>
+                    <td class="small text-muted">{{ fb.created_at.strftime('%d %b %Y') }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No feedback submitted yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

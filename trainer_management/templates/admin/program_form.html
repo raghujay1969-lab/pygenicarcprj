@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Program' if program else 'New Program' }}{% endblock %}
+{% block page_title %}{{ 'Edit Training Program' if program else 'Create Training Program' }}{% endblock %}
+{% block page_subtitle %}Configure curriculum details, dates, capacity, and trainer assignment{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-journal-bookmark text-primary me-2"></i>Program Details</span>
+        <a href="{{ url_for('admin.programs') }}" class="btn btn-sm btn-outline-secondary">Back to Programs</a>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label fw-semibold small">Program Name <span class="text-danger">*</span></label>
+                    <input type="text" name="program_name" class="form-control" value="{{ program.program_name if program else '' }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small">Category <span class="text-danger">*</span></label>
+                    <input type="text" name="category" class="form-control" placeholder="e.g. Cloud, Data Science" value="{{ program.category if program else '' }}" required>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label fw-semibold small">Description <span class="text-danger">*</span></label>
+                    <textarea name="description" class="form-control" rows="3" required>{{ program.description if program else '' }}</textarea>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold small">Duration <span class="text-danger">*</span></label>
+                    <input type="text" name="duration" class="form-control" placeholder="e.g. 4 Weeks" value="{{ program.duration if program else '' }}" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold small">Start Date <span class="text-danger">*</span></label>
+                    <input type="date" name="start_date" class="form-control" value="{{ program.start_date.strftime('%Y-%m-%d') if program else '' }}" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold small">End Date <span class="text-danger">*</span></label>
+                    <input type="date" name="end_date" class="form-control" value="{{ program.end_date.strftime('%Y-%m-%d') if program else '' }}" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold small">Max Capacity <span class="text-danger">*</span></label>
+                    <input type="number" name="max_capacity" min="1" class="form-control" value="{{ program.max_capacity if program else 25 }}" required>
+                </div>
+
+                <div class="col-md-5">
+                    <label class="form-label fw-semibold small">Assign Trainer</label>
+                    <select name="trainer_id" class="form-select">
+                        <option value="">-- Unassigned --</option>
+                        {% for t in trainers %}
+                            <option value="{{ t.id }}" {% if program and program.trainer_id == t.id %}selected{% endif %}>
+                                {{ t.user.full_name }} ({{ t.specialization }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold small">Training Mode</label>
+                    <select name="mode" class="form-select">
+                        {% for m in ['Online', 'Offline'] %}
+                            <option value="{{ m }}" {% if program and program.mode == m %}selected{% endif %}>{{ m }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small">Program Status</label>
+                    <select name="status" class="form-select">
+                        {% for st in ['Upcoming', 'Active', 'Completed', 'Cancelled'] %}
+                            <option value="{{ st }}" {% if program and program.status == st %}selected{% endif %}>{{ st }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2 justify-content-end">
+                <a href="{{ url_for('admin.programs') }}" class="btn btn-light border">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-1"></i>{{ 'Update Program' if program else 'Create Program' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

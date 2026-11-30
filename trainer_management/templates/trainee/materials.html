@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Training Materials{% endblock %}
+{% block page_title %}Training Materials{% endblock %}
+{% block page_subtitle %}Download study materials and reference guides for your enrolled programs{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Program</th>
+                    <th>Uploaded By</th>
+                    <th>Uploaded Date</th>
+                    <th class="text-end">Download</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in materials %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ m.title }}</div>
+                        <small class="text-muted">{{ m.description or '' }}</small>
+                    </td>
+                    <td class="small">{{ m.program.program_name }}</td>
+                    <td class="small">{{ m.trainer.user.full_name }}</td>
+                    <td class="small text-muted">{{ m.uploaded_at.strftime('%d %b %Y') }}</td>
+                    <td class="text-end">
+                        <a href="{{ url_for('trainee.download_material', material_id=m.id) }}" class="btn btn-sm btn-primary">
+                            <i class="bi bi-download me-1"></i>Download
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No training materials available for your enrolled programs yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

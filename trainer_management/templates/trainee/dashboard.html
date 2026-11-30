@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Trainee Dashboard{% endblock %}
+{% block page_title %}Trainee Dashboard{% endblock %}
+{% block page_subtitle %}Welcome, {{ trainee.user.full_name }} ({{ trainee.trainee_code }}){% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small fw-semibold">Enrolled Programs</div>
+                    <div class="fs-3 fw-bold">{{ trainee.enrollments|length }}</div>
+                </div>
+                <div class="stat-icon bg-soft-primary"><i class="bi bi-journal-check"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small fw-semibold">Attendance Rate</div>
+                    <div class="fs-3 fw-bold text-success">{{ trainee.overall_attendance_percentage }}%</div>
+                </div>
+                <div class="stat-icon bg-soft-success"><i class="bi bi-clipboard-data"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small fw-semibold">Average Progress</div>
+                    <div class="fs-3 fw-bold text-primary">{{ avg_progress }}%</div>
+                </div>
+                <div class="stat-icon bg-soft-info"><i class="bi bi-graph-up"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small fw-semibold">Upcoming Sessions</div>
+                    <div class="fs-3 fw-bold">{{ upcoming_sessions|length }}</div>
+                </div>
+                <div class="stat-icon bg-soft-warning"><i class="bi bi-calendar-event"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-journal-bookmark text-primary me-2"></i>My Training Progress</span>
+                <a href="{{ url_for('trainee.programs') }}" class="btn btn-sm btn-outline-primary">View Programs</a>
+            </div>
+            <div class="card-body">
+                {% for e in trainee.enrollments %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="fw-semibold">{{ e.program.program_name }}</span>
+                        <span class="text-primary fw-bold">{{ e.progress_percentage }}% ({{ e.completion_status }})</span>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar bg-{{ 'success' if e.completion_status == 'Completed' else 'primary' }}"
+                             style="width: {{ e.progress_percentage }}%"></div>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-muted small text-center py-4 mb-0">You are not enrolled in any training programs yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-calendar3 text-primary me-2"></i>Upcoming Sessions</span>
+                <a href="{{ url_for('trainee.schedules') }}" class="btn btn-sm btn-outline-primary">Full Schedule</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Session</th>
+                            <th>Program</th>
+                            <th>Date &amp; Time</th>
+                            <th>Location / Link</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in upcoming_sessions %}
+                        <tr>
+                            <td class="fw-medium">{{ s.title }}</td>
+                            <td class="small">{{ s.program.program_name }}</td>
+                            <td class="small">
+                                <div>{{ s.session_date.strftime('%d %b %Y') }}</div>
+                                <span class="text-muted">{{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }}</span>
+                            </td>
+                            <td class="small">{{ s.location_or_link }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">No upcoming sessions scheduled.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

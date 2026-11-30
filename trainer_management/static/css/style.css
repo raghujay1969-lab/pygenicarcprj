@@ -1,0 +1,321 @@
+/* Enterprise Blue & White Theme - Trainer Management Platform */
+
+:root {
+    --brand-navy: #0f2b4c;
+    --brand-navy-dark: #091d36;
+    --brand-blue: #0d6efd;
+    --brand-blue-soft: #e7f1ff;
+    --surface-bg: #f4f7fb;
+    --card-border: #e3e9f2;
+    --text-dark: #1e293b;
+    --text-muted: #64748b;
+    --sidebar-width: 260px;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background-color: var(--surface-bg);
+    color: var(--text-dark);
+    min-height: 100vh;
+}
+
+/* Layout Shell */
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: var(--sidebar-width);
+    background: linear-gradient(180deg, var(--brand-navy) 0%, var(--brand-navy-dark) 100%);
+    color: #ffffff;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 1040;
+    transition: transform 0.25s ease;
+}
+
+.sidebar-brand {
+    padding: 1.25rem 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.sidebar-brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(13, 110, 253, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: #ffffff;
+}
+
+.sidebar-section-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.55);
+    padding: 1rem 1.25rem 0.35rem;
+    font-weight: 600;
+}
+
+.sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.82);
+    padding: 0.65rem 1.25rem;
+    margin: 0.12rem 0.75rem;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+.sidebar .nav-link.active {
+    background-color: var(--brand-blue);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(13, 110, 253, 0.35);
+}
+
+.main-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.topbar {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--card-border);
+    padding: 0.75rem 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.content-area {
+    flex: 1;
+    padding: 1.5rem;
+}
+
+.app-footer {
+    background-color: #ffffff;
+    border-top: 1px solid var(--card-border);
+    padding: 0.9rem 1.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+/* Enterprise Cards & Stat Boxes */
+.card {
+    border: 1px solid var(--card-border);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px rgba(15, 43, 76, 0.04);
+}
+
+.card-header {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--card-border);
+    font-weight: 600;
+    padding: 0.9rem 1.25rem;
+    border-top-left-radius: 0.75rem !important;
+    border-top-right-radius: 0.75rem !important;
+}
+
+.stat-card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(15, 43, 76, 0.08);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    flex-shrink: 0;
+}
+
+.bg-soft-primary {
+    background-color: #e7f1ff;
+    color: #0d6efd;
+}
+
+.bg-soft-success {
+    background-color: #e6f6ec;
+    color: #198754;
+}
+
+.bg-soft-info {
+    background-color: #e4f6fb;
+    color: #0dcaf0;
+}
+
+.bg-soft-warning {
+    background-color: #fff6e0;
+    color: #b45309;
+}
+
+/* Tables */
+.table thead th {
+    background-color: #f8fafd;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+    border-bottom: 1px solid var(--card-border);
+    white-space: nowrap;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+/* Avatars */
+.avatar-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: var(--brand-blue-soft);
+    color: var(--brand-blue);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+
+.avatar-lg {
+    width: 88px;
+    height: 88px;
+    font-size: 1.8rem;
+}
+
+/* Simple CSS/Bootstrap Chart Bars */
+.chart-bar-row {
+    margin-bottom: 0.85rem;
+}
+
+.chart-bar-row:last-child {
+    margin-bottom: 0;
+}
+
+/* Auth Pages */
+.auth-page {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f2b4c 0%, #15467e 55%, #0d6efd 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+}
+
+.auth-card {
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 20px 50px rgba(9, 29, 54, 0.35);
+    overflow: hidden;
+}
+
+.auth-header {
+    background: #ffffff;
+    border-bottom: 1px solid var(--card-border);
+    padding: 1.75rem 2rem 1.25rem;
+}
+
+.star-rating {
+    color: #f59e0b;
+}
+
+/* Responsive Sidebar */
+@media (max-width: 991.98px) {
+    .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+    }
+
+    .sidebar.show {
+        transform: translateX(0);
+    }
+
+    .sidebar-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 1035;
+    }
+
+    .sidebar-backdrop.show {
+        display: block;
+    }
+}
+
+/* Print Styles for Enterprise Reports */
+@media print {
+    body {
+        background: #ffffff !important;
+    }
+
+    .sidebar,
+    .sidebar-backdrop,
+    .topbar,
+    .app-footer,
+    .no-print,
+    .btn,
+    form.no-print {
+        display: none !important;
+    }
+
+    .main-wrapper,
+    .content-area {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+    }
+
+    .card {
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+
+    .print-header {
+        display: block !important;
+        margin-bottom: 1rem;
+        border-bottom: 2px solid #0f2b4c;
+        padding-bottom: 0.5rem;
+    }
+}
+
+.print-header {
+    display: none;
+}

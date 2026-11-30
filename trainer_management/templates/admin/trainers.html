@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Trainers{% endblock %}
+{% block page_title %}Trainer Management{% endblock %}
+{% block page_subtitle %}Manage trainer profiles, specializations, and active status{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-lg-9">
+                <form method="GET" action="{{ url_for('admin.trainers') }}" class="row g-2">
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">Search</label>
+                        <input type="text" name="search" class="form-control" value="{{ search }}" placeholder="Name, email, ID, or skill...">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Specialization</label>
+                        <select name="specialization" class="form-select">
+                            <option value="">All Specializations</option>
+                            {% for spec in specializations %}
+                                <option value="{{ spec }}" {% if selected_spec == spec %}selected{% endif %}>{{ spec }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Status</label>
+                        <select name="status" class="form-select">
+                            <option value="">All</option>
+                            {% for st in ['Active', 'Inactive', 'On Leave'] %}
+                                <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end gap-1">
+                        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search"></i> Filter</button>
+                    </div>
+                </form>
+            </div>
+            <div class="col-lg-3 text-lg-end">
+                <a href="{{ url_for('admin.trainer_add') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i>Add Trainer
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Trainer</th>
+                    <th>Specialization</th>
+                    <th>Experience</th>
+                    <th>Joining Date</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in trainers %}
+                <tr>
+                    <td class="fw-semibold text-primary">{{ t.trainer_code }}</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            {% if t.profile_photo %}
+                                <img src="{{ url_for('static', filename='uploads/profiles/' ~ t.profile_photo) }}" class="avatar-circle" alt="">
+                            {% else %}
+                                <div class="avatar-circle">{{ t.user.full_name[:2].upper() }}</div>
+                            {% endif %}
+                            <div>
+                                <div class="fw-semibold">{{ t.user.full_name }}</div>
+                                <small class="text-muted">{{ t.user.email }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div>{{ t.specialization }}</div>
+                        <small class="text-muted">{{ t.qualification }}</small>
+                    </td>
+                    <td>{{ t.experience_years }} yrs</td>
+                    <td class="small">{{ t.joining_date.strftime('%d %b %Y') }}</td>
+                    <td>
+                        <span class="badge bg-{{ 'success' if t.status == 'Active' else ('warning text-dark' if t.status == 'On Leave' else 'secondary') }}">
+                            {{ t.status }}
+                        </span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a href="{{ url_for('admin.trainer_detail', trainer_id=t.id) }}" class="btn btn-sm btn-outline-primary" title="View Profile">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{{ url_for('admin.trainer_edit', trainer_id=t.id) }}" class="btn btn-sm btn-outline-secondary" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"
+                                data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                data-action="{{ url_for('admin.trainer_delete', trainer_id=t.id) }}"
+                                data-label="{{ t.user.full_name }}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">No trainers matched your filter criteria.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

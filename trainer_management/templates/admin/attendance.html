@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Attendance Monitor{% endblock %}
+{% block page_title %}Attendance Monitoring{% endblock %}
+{% block page_subtitle %}Monitor trainee attendance across programs, trainers, and sessions{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('admin.attendance') }}" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Program</label>
+                <select name="program_id" class="form-select">
+                    <option value="">All Programs</option>
+                    {% for p in programs %}
+                        <option value="{{ p.id }}" {% if selected_program == p.id|string %}selected{% endif %}>{{ p.program_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Trainer</label>
+                <select name="trainer_id" class="form-select">
+                    <option value="">All Trainers</option>
+                    {% for t in trainers %}
+                        <option value="{{ t.id }}" {% if selected_trainer == t.id|string %}selected{% endif %}>{{ t.user.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    {% for st in ['Present', 'Late', 'Absent'] %}
+                        <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel me-1"></i>Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Attendance Records ({{ records|length }})</span>
+        <span class="badge bg-primary fs-6">Filtered Rate: {{ overall_pct }}%</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Trainee</th>
+                    <th>Program</th>
+                    <th>Session</th>
+                    <th>Trainer</th>
+                    <th>Status</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr>
+                    <td class="small">{{ r.session.session_date.strftime('%d %b %Y') }}</td>
+                    <td>
+                        <div class="fw-medium">{{ r.trainee.user.full_name }}</div>
+                        <small class="text-muted">{{ r.trainee.trainee_code }}</small>
+                    </td>
+                    <td class="small">{{ r.session.program.program_name }}</td>
+                    <td class="small">{{ r.session.title }}</td>
+                    <td class="small">{{ r.session.trainer.user.full_name }}</td>
+                    <td>
+                        <span class="badge bg-{{ 'success' if r.status == 'Present' else ('warning text-dark' if r.status == 'Late' else 'danger') }}">
+                            {{ r.status }}
+                        </span>
+                    </td>
+                    <td class="small text-muted">{{ r.remarks or '-' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No attendance records match your filters.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

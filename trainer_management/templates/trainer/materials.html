@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Training Materials{% endblock %}
+{% block page_title %}Upload Training Materials{% endblock %}
+{% block page_subtitle %}Share study guides, slides, and reference files with enrolled trainees{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-cloud-upload text-primary me-2"></i>Upload New Material</div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('trainer.materials') }}" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Program <span class="text-danger">*</span></label>
+                        <select name="program_id" class="form-select" required>
+                            <option value="">Select Program...</option>
+                            {% for p in programs %}
+                                <option value="{{ p.id }}">{{ p.program_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Material Title <span class="text-danger">*</span></label>
+                        <input type="text" name="title" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Description</label>
+                        <textarea name="description" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">File <span class="text-danger">*</span></label>
+                        <input type="file" name="material_file" class="form-control" required>
+                        <div class="form-text">Allowed: pdf, doc, docx, ppt, pptx, txt, zip, csv, xlsx (max 16 MB).</div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-upload me-1"></i>Upload File</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Uploaded Materials ({{ materials|length }})</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Program</th>
+                            <th>Uploaded</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in materials %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ m.title }}</div>
+                                <small class="text-muted">{{ m.description or '' }}</small>
+                            </td>
+                            <td class="small">{{ m.program.program_name }}</td>
+                            <td class="small text-muted">{{ m.uploaded_at.strftime('%d %b %Y') }}</td>
+                            <td class="text-end text-nowrap">
+                                <a href="{{ url_for('trainer.download_material', material_id=m.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                        data-action="{{ url_for('trainer.delete_material', material_id=m.id) }}"
+                                        data-label="{{ m.title }}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">No materials uploaded yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

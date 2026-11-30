@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Enrolled Programs{% endblock %}
+{% block page_title %}Enrolled Training Programs{% endblock %}
+{% block page_subtitle %}Review your training progress and assigned trainer details{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    {% for e in trainee.enrollments %}
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-bold">{{ e.program.program_name }}</span>
+                <span class="badge bg-{{ 'success' if e.completion_status == 'Completed' else 'primary' }}">
+                    {{ e.completion_status }}
+                </span>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted">{{ e.program.description }}</p>
+                <div class="row g-2 small mb-3">
+                    <div class="col-6"><strong>Category:</strong> {{ e.program.category }}</div>
+                    <div class="col-6"><strong>Mode:</strong> {{ e.program.mode }}</div>
+                    <div class="col-6"><strong>Duration:</strong> {{ e.program.duration }}</div>
+                    <div class="col-6"><strong>Period:</strong> {{ e.program.start_date.strftime('%d %b') }} &ndash; {{ e.program.end_date.strftime('%d %b %Y') }}</div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="fw-semibold">Training Progress</span>
+                        <span class="fw-bold text-primary">{{ e.progress_percentage }}%</span>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar bg-{{ 'success' if e.completion_status == 'Completed' else 'primary' }}"
+                             style="width: {{ e.progress_percentage }}%"></div>
+                    </div>
+                </div>
+
+                <div class="bg-light rounded p-2 d-flex justify-content-between align-items-center small">
+                    <div>
+                        <span class="text-muted">Assigned Trainer:</span>
+                        <strong>{{ e.program.trainer.user.full_name if e.program.trainer else 'Unassigned' }}</strong>
+                    </div>
+                    {% if e.program.trainer %}
+                        <a href="{{ url_for('trainee.trainer_detail', trainer_id=e.program.trainer.id) }}" class="btn btn-sm btn-outline-primary py-0 px-2">
+                            Trainer Profile
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="card p-5 text-center text-muted">You are not enrolled in any training programs yet.</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

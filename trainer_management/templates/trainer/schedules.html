@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}My Schedules{% endblock %}
+{% block page_title %}My Training Schedules{% endblock %}
+{% block page_subtitle %}View upcoming sessions and mark sessions complete after delivery{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header"><i class="bi bi-clock text-primary me-2"></i>Upcoming Sessions ({{ upcoming_sessions|length }})</div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Session</th>
+                    <th>Program</th>
+                    <th>Date &amp; Time</th>
+                    <th>Location / Link</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in upcoming_sessions %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ s.title }}</div>
+                        <small class="text-muted">{{ s.notes or '' }}</small>
+                    </td>
+                    <td class="small">{{ s.program.program_name }}</td>
+                    <td class="small">
+                        <div>{{ s.session_date.strftime('%d %b %Y') }}</div>
+                        <span class="text-muted">{{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }}</span>
+                    </td>
+                    <td class="small">{{ s.location_or_link }}</td>
+                    <td class="text-end text-nowrap">
+                        <a href="{{ url_for('trainer.attendance', session_id=s.id) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-clipboard2-check me-1"></i>Attendance
+                        </a>
+                        <form method="POST" action="{{ url_for('trainer.complete_session', session_id=s.id) }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-success">
+                                <i class="bi bi-check2-circle me-1"></i>Complete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No upcoming scheduled sessions.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header"><i class="bi bi-check2-all text-success me-2"></i>Completed &amp; Past Sessions ({{ past_sessions|length }})</div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Session</th>
+                    <th>Program</th>
+                    <th>Date &amp; Time</th>
+                    <th>Status</th>
+                    <th class="text-end">Attendance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in past_sessions %}
+                <tr>
+                    <td class="fw-medium">{{ s.title }}</td>
+                    <td class="small">{{ s.program.program_name }}</td>
+                    <td class="small">{{ s.session_date.strftime('%d %b %Y') }} ({{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }})</td>
+                    <td><span class="badge bg-{{ 'success' if s.status == 'Completed' else 'secondary' }}">{{ s.status }}</span></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('trainer.attendance', session_id=s.id) }}" class="btn btn-sm btn-outline-secondary">Update Attendance</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No completed sessions yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

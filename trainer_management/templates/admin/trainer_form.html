@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Trainer' if trainer else 'Add Trainer' }}{% endblock %}
+{% block page_title %}{{ 'Edit Trainer' if trainer else 'Add New Trainer' }}{% endblock %}
+{% block page_subtitle %}{{ 'Update trainer profile and credentials' if trainer else 'Create a new trainer profile and login account' }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-person-badge text-primary me-2"></i>Trainer Information</span>
+        <a href="{{ url_for('admin.trainers') }}" class="btn btn-sm btn-outline-secondary">Back to Trainers</a>
+    </div>
+    <div class="card-body">
+        <form method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Full Name <span class="text-danger">*</span></label>
+                    <input type="text" name="full_name" class="form-control" value="{{ trainer.user.full_name if trainer else '' }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Email Address <span class="text-danger">*</span></label>
+                    <input type="email" name="email" class="form-control" value="{{ trainer.user.email if trainer else '' }}" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small">Phone Number</label>
+                    <input type="text" name="phone" class="form-control" value="{{ trainer.user.phone or '' if trainer else '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small">
+                        Password {% if not trainer %}<span class="text-danger">*</span>{% else %}<small class="text-muted">(leave blank to keep)</small>{% endif %}
+                    </label>
+                    <input type="password" name="password" class="form-control" {% if not trainer %}required minlength="6"{% endif %}>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small">Status</label>
+                    <select name="status" class="form-select">
+                        {% for st in ['Active', 'Inactive', 'On Leave'] %}
+                            <option value="{{ st }}" {% if trainer and trainer.status == st %}selected{% endif %}>{{ st }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small">Specialization <span class="text-danger">*</span></label>
+                    <input type="text" name="specialization" class="form-control" value="{{ trainer.specialization if trainer else '' }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small">Qualification <span class="text-danger">*</span></label>
+                    <input type="text" name="qualification" class="form-control" value="{{ trainer.qualification if trainer else '' }}" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold small">Experience (Yrs)</label>
+                    <input type="number" name="experience_years" min="0" class="form-control" value="{{ trainer.experience_years if trainer else 0 }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold small">Joining Date</label>
+                    <input type="date" name="joining_date" class="form-control" value="{{ trainer.joining_date.strftime('%Y-%m-%d') if trainer else '' }}">
+                </div>
+
+                <div class="col-md-8">
+                    <label class="form-label fw-semibold small">Skills <span class="text-danger">*</span></label>
+                    <input type="text" name="skills" class="form-control" placeholder="e.g. Python, Docker, Cloud Architecture"
+                           value="{{ trainer.skills if trainer else '' }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small">Profile Photo</label>
+                    <input type="file" name="profile_photo" class="form-control" accept=".png,.jpg,.jpeg,.gif,.webp">
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2 justify-content-end">
+                <a href="{{ url_for('admin.trainers') }}" class="btn btn-light border">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-1"></i>{{ 'Update Trainer' if trainer else 'Create Trainer' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

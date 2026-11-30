@@ -1,0 +1,19 @@
+Kubernetes Architecture Cheat Sheet
+=====================================
+
+1. Control Plane Components
+   - kube-apiserver: Front-end for the Kubernetes control plane.
+   - etcd: Consistent and highly-available key-value store for cluster data.
+   - kube-scheduler: Watches newly created Pods and assigns them to Nodes.
+   - kube-controller-manager: Runs controller loops (Node, Replication, Endpoints).
+
+2. Node Components
+   - kubelet: Ensures containers are running in a Pod.
+   - kube-proxy: Maintains network rules on nodes for Service communication.
+   - Container Runtime: Executes containers (containerd, CRI-O).
+
+3. Core Workload Commands
+   - kubectl get pods -A
+   - kubectl describe pod <pod-name>
+   - kubectl logs <pod-name> -f
+   - kubectl rollout status deployment/<name>

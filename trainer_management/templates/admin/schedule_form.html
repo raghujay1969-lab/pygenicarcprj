@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Session' if session_obj else 'Schedule Session' }}{% endblock %}
+{% block page_title %}{{ 'Edit Training Session' if session_obj else 'Schedule Training Session' }}{% endblock %}
+{% block page_subtitle %}Assign trainer, program, time slot, and classroom or online meeting link{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-calendar-plus text-primary me-2"></i>Session Details</span>
+        <a href="{{ url_for('admin.schedules') }}" class="btn btn-sm btn-outline-secondary">Back to Schedules</a>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Session Title <span class="text-danger">*</span></label>
+                    <input type="text" name="title" class="form-control" value="{{ session_obj.title if session_obj else '' }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Training Program <span class="text-danger">*</span></label>
+                    <select name="program_id" class="form-select" required>
+                        <option value="">Select Program...</option>
+                        {% for p in programs %}
+                            <option value="{{ p.id }}" {% if session_obj and session_obj.program_id == p.id %}selected{% endif %}>
+                                {{ p.program_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small">Trainer <span class="text-danger">*</span></label>
+                    <select name="trainer_id" class="form-select" required>
+                        <option value="">Select Trainer...</option>
+                        {% for t in trainers %}
+                            <option value="{{ t.id }}" {% if session_obj and session_obj.trainer_id == t.id %}selected{% endif %}>
+                                {{ t.user.full_name }} ({{ t.specialization }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold small">Session Date <span class="text-danger">*</span></label>
+                    <input type="date" name="session_date" class="form-control"
+                           value="{{ session_obj.session_date.strftime('%Y-%m-%d') if session_obj else '' }}" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold small">Start Time <span class="text-danger">*</span></label>
+                    <input type="time" name="start_time" class="form-control"
+                           value="{{ session_obj.start_time.strftime('%H:%M') if session_obj else '' }}" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold small">End Time <span class="text-danger">*</span></label>
+                    <input type="time" name="end_time" class="form-control"
+                           value="{{ session_obj.end_time.strftime('%H:%M') if session_obj else '' }}" required>
+                </div>
+
+                <div class="col-md-8">
+                    <label class="form-label fw-semibold small">Location or Meeting Link <span class="text-danger">*</span></label>
+                    <input type="text" name="location_or_link" class="form-control"
+                           placeholder="e.g. Room 302 or https://meet.trainerhub.com/session"
+                           value="{{ session_obj.location_or_link if session_obj else '' }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small">Status</label>
+                    <select name="status" class="form-select">
+                        {% for st in ['Scheduled', 'Completed', 'Cancelled'] %}
+                            <option value="{{ st }}" {% if session_obj and session_obj.status == st %}selected{% endif %}>{{ st }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold small">Session Notes</label>
+                    <textarea name="notes" class="form-control" rows="2">{{ session_obj.notes or '' if session_obj else '' }}</textarea>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2 justify-content-end">
+                <a href="{{ url_for('admin.schedules') }}" class="btn btn-light border">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-calendar-check me-1"></i>{{ 'Update Session' if session_obj else 'Schedule Session' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

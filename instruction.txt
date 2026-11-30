@@ -1,0 +1,339 @@
+# Project: Trainer Management Platform
+
+Develop a complete, professional, and responsive **Trainer Management Platform** using the following technologies only.
+
+## 1. Technology Stack
+
+Backend:
+- Python
+- Flask
+
+Frontend:
+- HTML5
+- CSS3
+- Bootstrap 5
+- Bootstrap Icons
+
+Database:
+- SQLite
+- SQLAlchemy ORM
+
+Templating:
+- Jinja2 (Flask's default template engine)
+
+Important restrictions:
+- Do NOT use React, Angular, Vue, or any other frontend framework.
+- Do NOT use Node.js or npm.
+- Do NOT use Tailwind CSS.
+- Do NOT use any frontend framework other than Bootstrap.
+- Do NOT use REST API frameworks.
+- Use standard HTML forms, CSS, Bootstrap components, and Flask routes.
+- Use JavaScript only for simple UI interactions if required.
+
+## 2. Project Objective
+
+Create a Trainer Management Platform that helps an organization manage trainers, trainees, training programs, schedules, attendance, performance, and reports from a single web application.
+
+The platform should be easy to use for administrators, trainers, and trainees.
+
+## 3. User Roles
+
+Implement three user roles:
+
+### Admin
+- Access the admin dashboard.
+- Add, edit, view, and delete trainers.
+- Manage trainees.
+- Create and manage training programs.
+- Assign trainers to training programs.
+- Schedule training sessions.
+- Monitor attendance.
+- View trainer performance.
+- Generate reports.
+- Manage user accounts.
+
+### Trainer
+- Login to the trainer dashboard.
+- View assigned training programs.
+- View training schedules.
+- View assigned trainees.
+- Mark trainee attendance.
+- Update training progress.
+- Upload training materials.
+- View feedback and performance reports.
+
+### Trainee
+- Login to the trainee dashboard.
+- View enrolled training programs.
+- View assigned trainer details.
+- View upcoming training schedules.
+- View attendance percentage.
+- View training materials.
+- Submit trainer feedback.
+- View training progress.
+
+## 4. Main Features
+
+### Authentication and Authorization
+- User registration and login.
+- Secure password hashing.
+- Logout functionality.
+- Role-based access control.
+- Protect dashboard routes.
+- Prevent unauthorized users from accessing restricted pages.
+- Provide a profile page where users can update their details.
+
+### Admin Dashboard
+Display dashboard statistics:
+- Total trainers.
+- Total trainees.
+- Total training programs.
+- Total scheduled sessions.
+- Active training programs.
+- Overall attendance percentage.
+
+Include:
+- Summary cards.
+- Recent activities.
+- Upcoming training sessions.
+- Trainer performance overview.
+- Responsive charts using simple HTML/CSS or Bootstrap components.
+
+### Trainer Management
+Allow the admin to:
+- Add new trainers.
+- Edit trainer details.
+- View trainer profiles.
+- Delete trainers.
+- Search trainers.
+- Filter trainers by specialization.
+
+Trainer information:
+- Trainer ID.
+- Full name.
+- Email.
+- Phone number.
+- Specialization.
+- Qualification.
+- Experience.
+- Skills.
+- Joining date.
+- Profile photo.
+- Status.
+
+### Trainee Management
+Allow the admin to:
+- Add trainees.
+- Edit trainee details.
+- View trainee profiles.
+- Delete trainees.
+- Search and filter trainees.
+
+Trainee information:
+- Trainee ID.
+- Full name.
+- Email.
+- Phone number.
+- Department.
+- Enrollment date.
+- Assigned training program.
+- Status.
+
+### Training Program Management
+Allow the admin to:
+- Create training programs.
+- Edit training programs.
+- Delete training programs.
+- Assign trainers.
+- Enroll trainees.
+- View program details.
+
+Training program information:
+- Program name.
+- Description.
+- Category.
+- Duration.
+- Start date.
+- End date.
+- Trainer.
+- Maximum trainee capacity.
+- Training mode (online or offline).
+- Program status.
+
+### Training Schedule Management
+- Create training sessions.
+- Assign trainers and programs.
+- Set session date and time.
+- Add training location or meeting link.
+- View schedules in a calendar-style or table layout.
+- Display upcoming and completed sessions.
+- Prevent overlapping sessions for the same trainer.
+
+### Attendance Management
+- Mark attendance for each training session.
+- Attendance statuses: Present, Absent, Late.
+- View attendance history.
+- Calculate attendance percentage.
+- Allow trainers to update attendance for their assigned sessions.
+- Allow admins to view attendance reports.
+
+### Trainer Performance Management
+Track:
+- Number of training sessions completed.
+- Number of trainees trained.
+- Average trainee feedback rating.
+- Training completion rate.
+- Attendance rate.
+
+Provide a trainer performance report with simple tables and progress bars.
+
+### Feedback and Ratings
+- Allow trainees to submit feedback.
+- Provide a rating from 1 to 5.
+- Allow written comments.
+- Display average trainer ratings.
+- Allow admins to view feedback reports.
+
+### Reports
+Generate reports for:
+- Trainer details.
+- Trainee details.
+- Training programs.
+- Attendance.
+- Trainer performance.
+- Training completion.
+
+Provide filters by date, trainer, and training program.
+
+Allow reports to be printed using the browser's print functionality.
+
+## 5. UI and Design Requirements
+
+Create a modern, professional, clean, and responsive dashboard.
+
+Design requirements:
+- Use Bootstrap 5.
+- Use a professional blue and white color theme.
+- Create a sidebar navigation menu.
+- Create a top navigation bar.
+- Use Bootstrap cards for dashboard statistics.
+- Use Bootstrap tables for data management.
+- Use Bootstrap modals for confirmation dialogs where appropriate.
+- Use badges for status indicators.
+- Use Bootstrap forms with proper validation.
+- Use responsive layouts for desktop, tablet, and mobile.
+- Add a consistent footer.
+- Use Bootstrap Icons for navigation and action buttons.
+- Create a clean login page.
+- Use custom CSS for additional styling.
+
+The interface should look like a real enterprise management system, not a basic college project.
+
+## 6. Database Design
+
+Use SQLite with SQLAlchemy.
+
+Create the following database models:
+- User
+- Trainer
+- Trainee
+- TrainingProgram
+- Enrollment
+- TrainingSession
+- Attendance
+- Feedback
+- TrainingMaterial
+
+Define appropriate:
+- Primary keys.
+- Foreign keys.
+- Relationships.
+- Unique constraints.
+- Required fields.
+- Date and time fields.
+
+Use proper database relationships and avoid storing duplicate information unnecessarily.
+
+## 7. Project Structure
+
+Create a clean Flask project structure:
+
+trainer_management/
+│
+├── app.py
+├── config.py
+├── requirements.txt
+├── README.md
+│
+├── models/
+│   ├── __init__.py
+│   └── models.py
+│
+├── routes/
+│   ├── __init__.py
+│   ├── auth.py
+│   ├── admin.py
+│   ├── trainer.py
+│   └── trainee.py
+│
+├── templates/
+│   ├── base.html
+│   ├── login.html
+│   ├── register.html
+│   ├── admin/
+│   ├── trainer/
+│   └── trainee/
+│
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   ├── images/
+│   └── uploads/
+│
+└── instance/
+    └── trainer_management.db
+
+## 8. Security Requirements
+
+- Use Werkzeug password hashing.
+- Use Flask sessions for authentication.
+- Validate all form inputs.
+- Use CSRF protection with Flask-WTF.
+- Protect all role-specific routes.
+- Use secure file upload validation.
+- Prevent SQL injection by using SQLAlchemy ORM.
+- Do not store passwords in plain text.
+- Do not expose secret keys in public code.
+- Add proper error handling and flash messages.
+
+## 9. Development Requirements
+
+Generate the complete working application.
+
+Provide:
+1. Complete project folder structure.
+2. Complete Python code for every file.
+3. Complete HTML templates.
+4. Complete CSS styling.
+5. Database models and relationships.
+6. Flask routes for all features.
+7. Login credentials for demo users.
+8. Database initialization instructions.
+9. Installation instructions.
+10. Instructions to run the project in VS Code.
+
+Do not provide incomplete code or placeholder functions.
+
+Do not skip files or say "continue the same code".
+
+Ensure all buttons, forms, links, and dashboard features work correctly.
+
+Use simple, beginner-friendly Python code with comments.
+
+Build the project step by step, starting with the database and authentication, then dashboards, trainer management, trainee management, training programs, schedules, attendance, feedback, and reports.
+
+Before finishing, verify that the application can run locally without errors using:
+
+python app.py
+
+The final result should be a complete, functional Trainer Management Platform built with Python, Flask, HTML, CSS, and Bootstrap only.

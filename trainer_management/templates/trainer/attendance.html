@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Mark Attendance{% endblock %}
+{% block page_title %}Mark &amp; Update Attendance{% endblock %}
+{% block page_subtitle %}Select an assigned session to record trainee attendance{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('trainer.attendance') }}" class="row g-2 align-items-end">
+            <div class="col-md-9">
+                <label class="form-label small fw-semibold">Select Training Session</label>
+                <select name="session_id" class="form-select" onchange="this.form.submit()">
+                    {% for s in sessions %}
+                        <option value="{{ s.id }}" {% if selected_session and selected_session.id == s.id %}selected{% endif %}>
+                            {{ s.session_date.strftime('%d %b %Y') }} | {{ s.title }} ({{ s.program.program_name }}) - {{ s.status }}
+                        </option>
+                    {% else %}
+                        <option value="">No sessions assigned</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-outline-primary w-100">Load Roster</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if selected_session %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>
+            <i class="bi bi-clipboard2-check text-primary me-2"></i>
+            {{ selected_session.title }} &mdash; {{ selected_session.session_date.strftime('%d %b %Y') }}
+        </span>
+        <span class="badge bg-primary">{{ enrollments|length }} Trainees</span>
+    </div>
+    <form method="POST" action="{{ url_for('trainer.attendance') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="session_id" value="{{ selected_session.id }}">
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Trainee ID</th>
+                        <th>Full Name</th>
+                        <th>Department</th>
+                        <th>Attendance Status</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in enrollments %}
+                    {% set existing = existing_map.get(e.trainee_id) %}
+                    <tr>
+                        <td class="fw-semibold text-primary">{{ e.trainee.trainee_code }}</td>
+                        <td class="fw-medium">{{ e.trainee.user.full_name }}</td>
+                        <td class="small">{{ e.trainee.department }}</td>
+                        <td style="width: 220px;">
+                            <select name="status_{{ e.trainee_id }}" class="form-select form-select-sm">
+                                {% for st in ['Present', 'Late', 'Absent'] %}
+                                    <option value="{{ st }}" {% if existing and existing.status == st %}selected{% endif %}>{{ st }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td>
+                            <input type="text" name="remarks_{{ e.trainee_id }}" class="form-control form-control-sm"
+                                   value="{{ existing.remarks or '' if existing else '' }}" placeholder="Optional note">
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">No active trainees enrolled in this program.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if enrollments %}
+        <div class="card-footer bg-white text-end">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle me-1"></i>Save Session Attendance
+            </button>
+        </div>
+        {% endif %}
+    </form>
+</div>
+{% endif %}
+{% endblock %}

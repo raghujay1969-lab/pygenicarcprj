@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Submit Feedback{% endblock %}
+{% block page_title %}Trainer Feedback &amp; Ratings{% endblock %}
+{% block page_subtitle %}Rate your trainers (1 to 5) and share constructive feedback{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-star text-primary me-2"></i>Submit / Update Feedback</div>
+            <div class="card-body">
+                {% if eligible_enrollments %}
+                <form method="POST" action="{{ url_for('trainee.feedback') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Program &amp; Trainer <span class="text-danger">*</span></label>
+                        <select name="program_id" class="form-select" required>
+                            <option value="">Select enrolled program...</option>
+                            {% for e in eligible_enrollments %}
+                                <option value="{{ e.program_id }}">
+                                    {{ e.program.program_name }} ({{ e.program.trainer.user.full_name }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Rating (1 = Poor, 5 = Excellent) <span class="text-danger">*</span></label>
+                        <select name="rating" class="form-select" required>
+                            <option value="5">5 - Excellent</option>
+                            <option value="4">4 - Very Good</option>
+                            <option value="3">3 - Good</option>
+                            <option value="2">2 - Fair</option>
+                            <option value="1">1 - Needs Improvement</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Written Comments</label>
+                        <textarea name="comments" class="form-control" rows="4" placeholder="Share what worked well and areas for improvement..."></textarea>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send me-1"></i>Submit Feedback
+                        </button>
+                    </div>
+                </form>
+                {% else %}
+                <p class="text-muted small mb-0">You need to be enrolled in a program with an assigned trainer before submitting feedback.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">My Submitted Feedback ({{ feedbacks|length }})</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Program</th>
+                            <th>Trainer</th>
+                            <th>Rating</th>
+                            <th>Comments</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fb in feedbacks %}
+                        <tr>
+                            <td class="small fw-medium">{{ fb.program.program_name }}</td>
+                            <td class="small">{{ fb.trainer.user.full_name }}</td>
+                            <td>
+                                <span class="star-rating fw-semibold">{{ fb.rating }}/5 <i class="bi bi-star-fill"></i></span>
+                            </td>
+                            <td class="small">{{ fb.comments or '-' }}</td>
+                            <td class="small text-muted">{{ fb.created_at.strftime('%d %b %Y') }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">You have not submitted any feedback yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

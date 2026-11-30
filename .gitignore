@@ -1,0 +1,19 @@
+# Python bytecode and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+
+# SQLite database (auto-created and seeded on startup)
+trainer_management/instance/*.db
+trainer_management/instance/*.sqlite*
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/

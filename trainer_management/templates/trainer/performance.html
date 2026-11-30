@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Feedback & Performance{% endblock %}
+{% block page_title %}My Performance &amp; Feedback{% endblock %}
+{% block page_subtitle %}Review your training metrics and trainee feedback ratings{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card text-center p-3">
+            <div class="text-muted small">Completed Sessions</div>
+            <div class="fs-3 fw-bold">{{ trainer.completed_sessions_count }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center p-3">
+            <div class="text-muted small">Trainees Trained</div>
+            <div class="fs-3 fw-bold">{{ trainer.trainees_trained_count }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center p-3">
+            <div class="text-muted small">Completion Rate</div>
+            <div class="fs-3 fw-bold text-primary">{{ trainer.completion_rate }}%</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center p-3">
+            <div class="text-muted small">Attendance Rate</div>
+            <div class="fs-3 fw-bold text-success">{{ trainer.attendance_rate }}%</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-star-half text-warning me-2"></i>Trainee Feedback ({{ trainer.feedbacks|length }})</span>
+        <span class="badge bg-warning text-dark fs-6">Average: {{ trainer.average_rating }} / 5</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Trainee</th>
+                    <th>Program</th>
+                    <th>Rating</th>
+                    <th>Comments</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fb in trainer.feedbacks %}
+                <tr>
+                    <td class="fw-medium">{{ fb.trainee.user.full_name }}</td>
+                    <td class="small">{{ fb.program.program_name }}</td>
+                    <td>
+                        <span class="star-rating fw-semibold">
+                            {% for _ in range(fb.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
+                            <span class="text-dark ms-1">({{ fb.rating }}/5)</span>
+                        </span>
+                    </td>
+                    <td class="small">{{ fb.comments or '-' }}</td>
+                    <td class="small text-muted">{{ fb.created_at.strftime('%d %b %Y') }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No trainee feedback received yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+{% block page_subtitle %}Organization-wide training metrics, schedules, and performance{% endblock %}
+
+{% block content %}
+<!-- Top Statistics Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-2">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small fw-semibold">Total Trainers</div>
+                    <div class="fs-3 fw-bold">{{ total_trainers }}</div>
+                </div>
+                <div class="stat-icon bg-soft-primary"><i class="bi bi-person-badge"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small fw-semibold">Total Trainees</div>
+                    <div class="fs-3 fw-bold">{{ total_trainees }}</div>
+                </div>
+                <div class="stat-icon bg-soft-info"><i class="bi bi-people"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small fw-semibold">Total Programs</div>
+                    <div class="fs-3 fw-bold">{{ total_programs }}</div>
+                </div>
+                <div class="stat-icon bg-soft-primary"><i class="bi bi-journal-bookmark"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small fw-semibold">Active Programs</div>
+                    <div class="fs-3 fw-bold text-success">{{ active_programs }}</div>
+                </div>
+                <div class="stat-icon bg-soft-success"><i class="bi bi-lightning-charge"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small fw-semibold">Total Sessions</div>
+                    <div class="fs-3 fw-bold">{{ total_sessions }}</div>
+                </div>
+                <div class="stat-icon bg-soft-warning"><i class="bi bi-calendar3"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small fw-semibold">Attendance Rate</div>
+                    <div class="fs-3 fw-bold text-primary">{{ overall_attendance_pct }}%</div>
+                </div>
+                <div class="stat-icon bg-soft-success"><i class="bi bi-clipboard2-check"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Responsive Charts (Bootstrap Progress Bars) & Recent Activities -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-bar-chart-fill text-primary me-2"></i>Program Status Breakdown</span>
+            </div>
+            <div class="card-body">
+                {% for label, color in [('Active', 'success'), ('Upcoming', 'primary'), ('Completed', 'info'), ('Cancelled', 'secondary')] %}
+                    {% set count = prog_status_counts[label] %}
+                    {% set pct = ((count / prog_total) * 100) | round(1) %}
+                    <div class="chart-bar-row">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="fw-medium">{{ label }}</span>
+                            <span class="text-muted">{{ count }} ({{ pct }}%)</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-{{ color }}" style="width: {{ pct }}%"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-pie-chart-fill text-primary me-2"></i>Attendance Distribution
+            </div>
+            <div class="card-body">
+                {% for label, color in [('Present', 'success'), ('Late', 'warning'), ('Absent', 'danger')] %}
+                    {% set count = att_counts[label] %}
+                    {% set pct = ((count / att_total) * 100) | round(1) %}
+                    <div class="chart-bar-row">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="fw-medium">{{ label }}</span>
+                            <span class="text-muted">{{ count }} records ({{ pct }}%)</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-{{ color }}" style="width: {{ pct }}%"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+                <div class="mt-4 pt-2 border-top d-flex justify-content-between small">
+                    <span class="text-muted">Overall Effective Attendance</span>
+                    <span class="fw-bold text-primary">{{ overall_attendance_pct }}%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-activity text-primary me-2"></i>Recent Activities
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for act in recent_activities %}
+                        <li class="list-group-item d-flex align-items-start gap-2 py-2 px-3 small">
+                            <i class="bi {{ act.icon }} mt-1"></i>
+                            <div class="flex-grow-1">
+                                <div>{{ act.text }}</div>
+                                <small class="text-muted">{{ act.timestamp.strftime('%d %b %Y, %H:%M') }}</small>
+                            </div>
+                        </li>
+                    {% else %}
+                        <li class="list-group-item text-center text-muted py-4 small">No recent activity recorded yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upcoming Sessions & Trainer Performance Overview -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-calendar-event text-primary me-2"></i>Upcoming Training Sessions</span>
+                <a href="{{ url_for('admin.schedules') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Session</th>
+                            <th>Program</th>
+                            <th>Trainer</th>
+                            <th>Date &amp; Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in upcoming_sessions %}
+                        <tr>
+                            <td class="fw-medium">{{ s.title }}</td>
+                            <td class="small text-muted">{{ s.program.program_name }}</td>
+                            <td class="small">{{ s.trainer.user.full_name }}</td>
+                            <td class="small">
+                                <div>{{ s.session_date.strftime('%d %b %Y') }}</div>
+                                <span class="text-muted">{{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }}</span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">No upcoming sessions scheduled.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-trophy text-primary me-2"></i>Trainer Performance Overview</span>
+                <a href="{{ url_for('admin.performance') }}" class="btn btn-sm btn-outline-primary">Full Report</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Trainer</th>
+                            <th>Sessions</th>
+                            <th>Rating</th>
+                            <th>Completion</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in trainers %}
+                        <tr>
+                            <td>
+                                <div class="fw-medium">{{ t.user.full_name }}</div>
+                                <small class="text-muted">{{ t.specialization }}</small>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">{{ t.completed_sessions_count }}</span></td>
+                            <td>
+                                <span class="star-rating fw-semibold">
+                                    <i class="bi bi-star-fill me-1"></i>{{ t.average_rating }}/5
+                                </span>
+                            </td>
+                            <td style="min-width: 130px;">
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span>{{ t.completion_rate }}%</span>
+                                </div>
+                                <div class="progress" style="height: 7px;">
+                                    <div class="progress-bar bg-primary" style="width: {{ t.completion_rate }}%"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">No trainers found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

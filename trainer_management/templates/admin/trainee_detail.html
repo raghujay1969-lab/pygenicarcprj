@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Trainee Profile - {{ trainee.user.full_name }}{% endblock %}
+{% block page_title %}Trainee Profile{% endblock %}
+{% block page_subtitle %}{{ trainee.trainee_code }} &mdash; {{ trainee.department }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card text-center">
+            <div class="card-body p-4">
+                <div class="avatar-circle avatar-lg mx-auto mb-3">{{ trainee.user.full_name[:2].upper() }}</div>
+                <h5 class="fw-bold mb-1">{{ trainee.user.full_name }}</h5>
+                <div class="text-primary small fw-semibold mb-2">{{ trainee.trainee_code }}</div>
+                <span class="badge bg-{{ 'success' if trainee.status == 'Active' else 'secondary' }} mb-3">{{ trainee.status }}</span>
+
+                <div class="text-start small border-top pt-3">
+                    <p class="mb-2"><strong>Email:</strong> {{ trainee.user.email }}</p>
+                    <p class="mb-2"><strong>Phone:</strong> {{ trainee.user.phone or 'N/A' }}</p>
+                    <p class="mb-2"><strong>Department:</strong> {{ trainee.department }}</p>
+                    <p class="mb-2"><strong>Enrolled Date:</strong> {{ trainee.enrollment_date.strftime('%d %b %Y') }}</p>
+                    <p class="mb-0"><strong>Overall Attendance:</strong> <span class="text-primary fw-bold">{{ trainee.overall_attendance_percentage }}%</span></p>
+                </div>
+
+                <div class="d-grid gap-2 mt-4">
+                    <a href="{{ url_for('admin.trainee_edit', trainee_id=trainee.id) }}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-pencil me-1"></i>Edit Trainee
+                    </a>
+                    <a href="{{ url_for('admin.trainees') }}" class="btn btn-outline-secondary btn-sm">Back to List</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">Enrolled Training Programs</div>
+            <div class="card-body border-bottom bg-light">
+                <form method="POST" action="{{ url_for('admin.program_enroll', program_id=0) }}" id="quickEnrollForm" class="row g-2 align-items-center">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="trainee_id" value="{{ trainee.id }}">
+                    <input type="hidden" name="next" value="{{ url_for('admin.trainee_detail', trainee_id=trainee.id) }}">
+                    <div class="col-md-9">
+                        <select id="quickProgramSelect" class="form-select form-select-sm" required onchange="updateEnrollAction(this.value)">
+                            <option value="">Enroll in an additional training program...</option>
+                            {% for p in available_programs %}
+                                <option value="{{ p.id }}" {% if p.is_full %}disabled{% endif %}>
+                                    {{ p.program_name }} ({{ p.seats_remaining }} seats left)
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-grid">
+                        <button type="submit" class="btn btn-primary btn-sm">Enroll</button>
+                    </div>
+                </form>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Program</th>
+                            <th>Trainer</th>
+                            <th>Progress</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in trainee.enrollments %}
+                        <tr>
+                            <td class="fw-medium">{{ e.program.program_name }}</td>
+                            <td class="small">{{ e.program.trainer.user.full_name if e.program.trainer else 'Unassigned' }}</td>
+                            <td style="min-width: 120px;">
+                                <div class="small mb-1">{{ e.progress_percentage }}%</div>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar bg-primary" style="width: {{ e.progress_percentage }}%"></div>
+                                </div>
+                            </td>
+                            <td><span class="badge bg-info">{{ e.completion_status }}</span></td>
+                            <td class="text-end">
+                                <form method="POST" action="{{ url_for('admin.enrollment_delete', enrollment_id=e.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="next" value="{{ url_for('admin.trainee_detail', trainee_id=trainee.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-3">Not enrolled in any programs yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Attendance History</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Session</th>
+                            <th>Program</th>
+                            <th>Status</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in trainee.attendance_records %}
+                        <tr>
+                            <td class="small">{{ a.session.session_date.strftime('%d %b %Y') }}</td>
+                            <td class="fw-medium">{{ a.session.title }}</td>
+                            <td class="small text-muted">{{ a.session.program.program_name }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if a.status == 'Present' else ('warning text-dark' if a.status == 'Late' else 'danger') }}">
+                                    {{ a.status }}
+                                </span>
+                            </td>
+                            <td class="small">{{ a.remarks or '-' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-3">No attendance records yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function updateEnrollAction(programId) {
+        const form = document.getElementById('quickEnrollForm');
+        if (programId) {
+            form.setAttribute('action', '/admin/programs/' + programId + '/enroll');
+        }
+    }
+</script>
+{% endblock %}
